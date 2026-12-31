@@ -1,0 +1,46 @@
+AI-Based Sign Language Recognition System - Evaluation Report
+Generated on: 2027-01-01 00:47:23
+Dataset path: /Users/vaishnavipandey/Sign language system/Sign_Language_Recognition/data/landmarks.csv
+Valid samples: 180
+Train samples: 144 | Test samples: 36 (stratified 80/20 split)
+Model: RandomForestClassifier (n_estimators=150, random_state=42)
+Supported letters (9): A, B, C, D, E, F, G, H, I
+Missing letters (17): J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z
+
+Training Accuracy: 100.00%
+Testing Accuracy : 100.00%
+
+Classification Report (Test Set):
+              precision    recall  f1-score   support
+
+           A       1.00      1.00      1.00         4
+           B       1.00      1.00      1.00         4
+           C       1.00      1.00      1.00         4
+           D       1.00      1.00      1.00         4
+           E       1.00      1.00      1.00         4
+           F       1.00      1.00      1.00         4
+           G       1.00      1.00      1.00         4
+           H       1.00      1.00      1.00         4
+           I       1.00      1.00      1.00         4
+
+    accuracy                           1.00        36
+   macro avg       1.00      1.00      1.00        36
+weighted avg       1.00      1.00      1.00        36
+
+Confusion Matrix (rows = actual, columns = predicted):
+Label order: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']
+[[4 0 0 0 0 0 0 0 0]
+ [0 4 0 0 0 0 0 0 0]
+ [0 0 4 0 0 0 0 0 0]
+ [0 0 0 4 0 0 0 0 0]
+ [0 0 0 0 4 0 0 0 0]
+ [0 0 0 0 0 4 0 0 0]
+ [0 0 0 0 0 0 4 0 0]
+ [0 0 0 0 0 0 0 4 0]
+ [0 0 0 0 0 0 0 0 4]]
+
+Note on Real-World Accuracy:
+If consecutive webcam frames in data/landmarks.csv are very similar,
+a random train-test split can show overly optimistic accuracy.
+Always test with fresh hand positions, different distances/angles,
+and new recording sessions before your exhibition.

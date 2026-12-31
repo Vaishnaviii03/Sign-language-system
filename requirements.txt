@@ -1,0 +1,14 @@
+# Compatible package versions for Python 3.11 (Windows 10/11 & cross-platform)
+# Note: Tkinter is built into standard Python installations (no pip install needed).
+
+opencv-python==4.10.0.84
+mediapipe==0.10.21
+numpy==1.26.4
+pandas==2.2.3
+scikit-learn==1.5.2
+joblib==1.4.2
+pyttsx3==2.98
+customtkinter>=5.2.2
+Pillow>=10.0.0
+protobuf>=4.25.3,<5
+pywin32>=306; sys_platform == "win32"
