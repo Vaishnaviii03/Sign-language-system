@@ -8,9 +8,7 @@
     "F",
     "G",
     "H",
-    "I"
-  ],
-  "missing_labels": [
+    "I",
     "J",
     "K",
     "L",
@@ -29,6 +27,7 @@
     "Y",
     "Z"
   ],
+  "missing_labels": [],
   "dynamic_labels_note": "J and Z are dynamic signs; static landmark frames alone cannot capture their motion.",
   "num_features": 63
 }

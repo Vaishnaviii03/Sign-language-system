@@ -92,13 +92,11 @@ class SignSpeakApp:
         self.current_stable_letter: str | None = None
         self.current_confidence: float = 0.0
         self.last_spoken_letter: str | None = None
-        self.sentence_text: str = ""
         self.auto_speak_var = tk.BooleanVar(value=True)
 
         # Build UI sections
         self._build_header()
         self._build_workspace()
-        self._build_sentence_panel()
         self._bind_shortcuts()
 
         # Safe cleanup on window close
@@ -129,7 +127,7 @@ class SignSpeakApp:
         header.pack(fill="x")
 
         inner = ctk.CTkFrame(header, fg_color="transparent")
-        inner.pack(fill="x", padx=28, pady=14)
+        inner.pack(fill="x", padx=24, pady=8)
 
         # Left: Hand icon + title & subtitle
         brand = ctk.CTkFrame(inner, fg_color="transparent")
@@ -196,7 +194,7 @@ class SignSpeakApp:
     def _build_workspace(self) -> None:
         """Main two-column grid: Left (Live Camera), Right (AI Recognition)."""
         workspace = ctk.CTkFrame(self.root, fg_color="transparent")
-        workspace.pack(fill="both", expand=True, padx=22, pady=(16, 10))
+        workspace.pack(fill="both", expand=True, padx=22, pady=(14, 18))
 
         workspace.grid_columnconfigure(0, weight=13)
         workspace.grid_columnconfigure(1, weight=7)
@@ -261,7 +259,8 @@ class SignSpeakApp:
         # Camera action buttons
         cam_controls = ctk.CTkFrame(left_card, fg_color="transparent")
         cam_controls.grid(row=2, column=0, sticky="ew", padx=18, pady=14)
-        cam_controls.grid_columnconfigure((0, 1), weight=1)
+        cam_controls.grid_columnconfigure((0, 1), weight=2)
+        cam_controls.grid_columnconfigure(2, weight=1)
 
         self.start_btn = ctk.CTkButton(
             cam_controls,
@@ -288,7 +287,19 @@ class SignSpeakApp:
             height=42,
             state="disabled",
         )
-        self.stop_btn.grid(row=0, column=1, sticky="ew", padx=(6, 0))
+        self.stop_btn.grid(row=0, column=1, sticky="ew", padx=6)
+
+        ctk.CTkButton(
+            cam_controls,
+            text="Exit",
+            command=self.on_exit,
+            font=(FONT_FAMILY, 14, "bold"),
+            fg_color=BTN_DANGER,
+            hover_color=BTN_DANGER_HOVER,
+            text_color=TEXT_PRIMARY,
+            corner_radius=BUTTON_RADIUS,
+            height=42,
+        ).grid(row=0, column=2, sticky="ew", padx=(6, 0))
 
         # ----- RIGHT PANEL: AI RECOGNITION -----
         right_card = ctk.CTkFrame(
@@ -305,7 +316,7 @@ class SignSpeakApp:
             text="AI Recognition",
             font=(FONT_FAMILY, 15, "bold"),
             text_color=TEXT_PRIMARY,
-        ).pack(anchor="w", padx=20, pady=(14, 10))
+        ).pack(anchor="w", padx=20, pady=(10, 6))
 
         # Detected Alphabet Card
         letter_card = ctk.CTkFrame(
@@ -315,22 +326,22 @@ class SignSpeakApp:
             border_width=2,
             border_color=PRIMARY_PURPLE,
         )
-        letter_card.pack(fill="x", padx=20, pady=(0, 14))
+        letter_card.pack(fill="x", padx=20, pady=(0, 8))
 
         ctk.CTkLabel(
             letter_card,
             text="DETECTED ALPHABET",
             font=(FONT_FAMILY, 10, "bold"),
             text_color=TEXT_SECONDARY,
-        ).pack(pady=(12, 0))
+        ).pack(pady=(8, 0))
 
         self.letter_label = ctk.CTkLabel(
             letter_card,
             text="--",
-            font=(FONT_FAMILY, 84, "bold"),
+            font=(FONT_FAMILY, 62, "bold"),
             text_color=ACCENT_LAVENDER,
         )
-        self.letter_label.pack(pady=(0, 4))
+        self.letter_label.pack(pady=(0, 2))
 
         self.dynamic_note_label = ctk.CTkLabel(
             letter_card,
@@ -340,7 +351,7 @@ class SignSpeakApp:
             wraplength=280,
             justify="center",
         )
-        self.dynamic_note_label.pack(pady=(0, 12))
+        self.dynamic_note_label.pack(pady=(0, 8))
 
         # Confidence Section with Progress Bar
         conf_row = ctk.CTkFrame(right_card, fg_color="transparent")
@@ -369,7 +380,7 @@ class SignSpeakApp:
             progress_color=PRIMARY_PURPLE,
         )
         self.confidence_bar.set(0.0)
-        self.confidence_bar.pack(fill="x", padx=20, pady=(0, 16))
+        self.confidence_bar.pack(fill="x", padx=20, pady=(0, 10))
 
         # Status & Voice Controls Card
         info_card = ctk.CTkFrame(
@@ -379,11 +390,11 @@ class SignSpeakApp:
             border_width=1,
             border_color=BORDER_SUBTLE,
         )
-        info_card.pack(fill="x", padx=20, pady=(0, 12))
+        info_card.pack(fill="x", padx=20, pady=(0, 8))
 
         # Hand tracking status
         track_row = ctk.CTkFrame(info_card, fg_color="transparent")
-        track_row.pack(fill="x", padx=14, pady=(12, 6))
+        track_row.pack(fill="x", padx=14, pady=(8, 4))
         ctk.CTkLabel(
             track_row,
             text="Hand Tracking",
@@ -434,7 +445,7 @@ class SignSpeakApp:
 
         # Voice output status
         voice_row = ctk.CTkFrame(info_card, fg_color="transparent")
-        voice_row.pack(fill="x", padx=14, pady=(6, 12))
+        voice_row.pack(fill="x", padx=14, pady=(4, 8))
         ctk.CTkLabel(
             voice_row,
             text="Voice Output",
@@ -449,152 +460,30 @@ class SignSpeakApp:
         )
         self.voice_status_label.pack(side="right")
 
-        # Model threshold note
+        # Status & threshold note
+        self.footer_status = ctk.CTkLabel(
+            right_card,
+            text="Ready — click Start Camera to begin",
+            font=(FONT_FAMILY, 11),
+            text_color=TEXT_SECONDARY,
+            wraplength=310,
+            justify="center",
+        )
+        self.footer_status.pack(padx=16, pady=(6, 2))
+
         ctk.CTkLabel(
             right_card,
-            text=f"Minimum prediction threshold: {DEFAULT_CONFIDENCE_THRESHOLD * 100:.0f}%  •  Shortcuts: Enter=Add  Space  Backspace  Q=Exit",
+            text=f"Minimum prediction threshold: {DEFAULT_CONFIDENCE_THRESHOLD * 100:.0f}%  •  Press Q to exit",
             font=(FONT_FAMILY, 10),
             text_color=TEXT_SECONDARY,
             wraplength=310,
             justify="center",
         ).pack(padx=16, pady=(2, 12))
 
-    def _build_sentence_panel(self) -> None:
-        """Bottom panel for word & sentence formation and speech playback."""
-        bottom_card = ctk.CTkFrame(
-            self.root,
-            fg_color=BG_CARD,
-            corner_radius=CARD_RADIUS,
-            border_width=1,
-            border_color=BORDER_SUBTLE,
-        )
-        bottom_card.pack(fill="x", padx=22, pady=(0, 18))
-
-        header_row = ctk.CTkFrame(bottom_card, fg_color="transparent")
-        header_row.pack(fill="x", padx=20, pady=(12, 6))
-
-        ctk.CTkLabel(
-            header_row,
-            text="Word & Sentence Formation",
-            font=(FONT_FAMILY, 14, "bold"),
-            text_color=TEXT_PRIMARY,
-        ).pack(side="left")
-
-        self.footer_status = ctk.CTkLabel(
-            header_row,
-            text="Ready — click Start Camera to begin",
-            font=(FONT_FAMILY, 11),
-            text_color=TEXT_SECONDARY,
-        )
-        self.footer_status.pack(side="right")
-
-        # Large recognized sentence box
-        self.sentence_display = ctk.CTkLabel(
-            bottom_card,
-            text="Your recognized word or sentence will appear here...",
-            font=(FONT_FAMILY, 22, "bold"),
-            text_color=TEXT_SECONDARY,
-            fg_color=BG_SURFACE,
-            corner_radius=INNER_RADIUS,
-            anchor="w",
-            padx=18,
-            height=54,
-        )
-        self.sentence_display.pack(fill="x", padx=20, pady=(0, 12))
-
-        # Action button row
-        btn_row = ctk.CTkFrame(bottom_card, fg_color="transparent")
-        btn_row.pack(fill="x", padx=20, pady=(0, 14))
-        for col in range(6):
-            btn_row.grid_columnconfigure(col, weight=2 if col == 4 else 1)
-
-        ctk.CTkButton(
-            btn_row,
-            text="+ Add Letter",
-            command=self.add_letter,
-            font=(FONT_FAMILY, 13, "bold"),
-            fg_color=PRIMARY_PURPLE,
-            hover_color=PRIMARY_PURPLE_HOVER,
-            corner_radius=BUTTON_RADIUS,
-            height=40,
-        ).grid(row=0, column=0, sticky="ew", padx=(0, 6))
-
-        ctk.CTkButton(
-            btn_row,
-            text="Space",
-            command=self.add_space,
-            font=(FONT_FAMILY, 13, "bold"),
-            fg_color=BTN_NEUTRAL,
-            hover_color=BTN_NEUTRAL_HOVER,
-            corner_radius=BUTTON_RADIUS,
-            height=40,
-        ).grid(row=0, column=1, sticky="ew", padx=6)
-
-        ctk.CTkButton(
-            btn_row,
-            text="⌫ Backspace",
-            command=self.backspace,
-            font=(FONT_FAMILY, 13, "bold"),
-            fg_color=BTN_NEUTRAL,
-            hover_color=BTN_NEUTRAL_HOVER,
-            corner_radius=BUTTON_RADIUS,
-            height=40,
-        ).grid(row=0, column=2, sticky="ew", padx=6)
-
-        ctk.CTkButton(
-            btn_row,
-            text="Clear",
-            command=self.clear_sentence,
-            font=(FONT_FAMILY, 13, "bold"),
-            fg_color=BTN_NEUTRAL,
-            hover_color=BTN_NEUTRAL_HOVER,
-            corner_radius=BUTTON_RADIUS,
-            height=40,
-        ).grid(row=0, column=3, sticky="ew", padx=6)
-
-        self.speak_btn = ctk.CTkButton(
-            btn_row,
-            text="🔊  Speak Complete Sentence",
-            command=self.speak_sentence,
-            font=(FONT_FAMILY, 13, "bold"),
-            fg_color=PRIMARY_PURPLE,
-            hover_color=PRIMARY_PURPLE_HOVER,
-            corner_radius=BUTTON_RADIUS,
-            height=40,
-        )
-        self.speak_btn.grid(row=0, column=4, sticky="ew", padx=6)
-
-        ctk.CTkButton(
-            btn_row,
-            text="Exit",
-            command=self.on_exit,
-            font=(FONT_FAMILY, 13, "bold"),
-            fg_color=BTN_DANGER,
-            hover_color=BTN_DANGER_HOVER,
-            corner_radius=BUTTON_RADIUS,
-            height=40,
-        ).grid(row=0, column=5, sticky="ew", padx=(6, 0))
-
     def _bind_shortcuts(self) -> None:
         """Bind practical keyboard shortcuts for fast exhibition demos."""
-        self.root.bind("<Return>", lambda _e: self.add_letter())
-        self.root.bind("<space>", lambda _e: self.add_space())
-        self.root.bind("<BackSpace>", lambda _e: self.backspace())
-        self.root.bind("<Escape>", lambda _e: self.clear_sentence())
         self.root.bind("q", lambda _e: self.on_exit())
         self.root.bind("Q", lambda _e: self.on_exit())
-
-    def _refresh_sentence_display(self) -> None:
-        if self.sentence_text:
-            self.sentence_display.configure(
-                text=self.sentence_text,
-                text_color=TEXT_PRIMARY,
-            )
-        else:
-            self.sentence_display.configure(
-                text="Your recognized word or sentence will appear here...",
-                text_color=TEXT_SECONDARY,
-            )
 
     def start_camera(self) -> None:
         """Load trained models, open webcam, and start the responsive after() loop."""
@@ -772,6 +661,15 @@ class SignSpeakApp:
 
         self.after_job_id = self.root.after(FRAME_DELAY_MS, self._update_frame)
 
+    def _on_speech_done(self, ok: bool, msg: str) -> None:
+        if ok:
+            self.voice_status_label.configure(text=msg, text_color=SUCCESS_GREEN)
+        else:
+            self.voice_status_label.configure(
+                text="Speech unavailable",
+                text_color=WARNING_AMBER,
+            )
+
     def _auto_speak_letter(self, letter: str) -> None:
         self.last_spoken_letter = letter
         self.voice_status_label.configure(
@@ -781,74 +679,11 @@ class SignSpeakApp:
 
         def _done(ok: bool, msg: str) -> None:
             try:
-                self.root.after(0, lambda: self._on_speech_done(ok, msg, is_manual=False))
+                self.root.after(0, lambda: self._on_speech_done(ok, msg))
             except (tk.TclError, RuntimeError):
                 pass
 
         enqueue_speech(letter, on_complete=_done)
-
-    def speak_sentence(self) -> None:
-        cleaned = self.sentence_text.strip()
-        if not cleaned:
-            messagebox.showinfo(
-                "Nothing to Speak",
-                "Build a word or sentence first using 'Add Letter' or 'Space'.",
-            )
-            return
-
-        self.speak_btn.configure(state="disabled", text="Speaking...")
-        self.voice_status_label.configure(
-            text="Speaking sentence...",
-            text_color=ACCENT_LAVENDER,
-        )
-
-        def _done(ok: bool, msg: str) -> None:
-            try:
-                self.root.after(0, lambda: self._on_speech_done(ok, msg, is_manual=True))
-            except (tk.TclError, RuntimeError):
-                pass
-
-        enqueue_speech(cleaned, on_complete=_done)
-
-    def _on_speech_done(self, ok: bool, msg: str, is_manual: bool = False) -> None:
-        if is_manual and self.speak_btn.winfo_exists():
-            self.speak_btn.configure(state="normal", text="🔊  Speak Complete Sentence")
-
-        if ok:
-            self.voice_status_label.configure(text=msg, text_color=SUCCESS_GREEN)
-        else:
-            self.voice_status_label.configure(
-                text="Speech unavailable",
-                text_color=WARNING_AMBER,
-            )
-            if is_manual:
-                messagebox.showerror("Speech Error", msg)
-
-    def add_letter(self) -> None:
-        if self.current_stable_letter is None:
-            self.footer_status.configure(text="No confident letter detected to add.")
-            return
-        self.sentence_text += self.current_stable_letter
-        self._refresh_sentence_display()
-        self.footer_status.configure(text=f"Added '{self.current_stable_letter}'")
-
-    def add_space(self) -> None:
-        if self.sentence_text and not self.sentence_text.endswith(" "):
-            self.sentence_text += " "
-            self._refresh_sentence_display()
-            self.footer_status.configure(text="Added space.")
-
-    def backspace(self) -> None:
-        if not self.sentence_text:
-            return
-        self.sentence_text = self.sentence_text[:-1]
-        self._refresh_sentence_display()
-        self.footer_status.configure(text="Removed last character.")
-
-    def clear_sentence(self) -> None:
-        self.sentence_text = ""
-        self._refresh_sentence_display()
-        self.footer_status.configure(text="Cleared sentence.")
 
     def stop_camera(self) -> None:
         self.camera_running = False
